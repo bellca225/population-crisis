@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #080c18;
+    color: #e2e8f0;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    width: 100%;
+    min-height: 100svh;
+  }
+}
+
+.region-path {
+  transition: opacity 0.15s ease;
+}
+.region-path:hover {
+  opacity: 0.85;
+  cursor: pointer;
+}
