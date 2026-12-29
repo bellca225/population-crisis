@@ -70,20 +70,20 @@ function Game({ year }: { year: number }) {
     const now = women.get(code)! / elderly(code);
     const next = after.get(code)! / elderly(code);
     return (
-      <div className={`flex-1 border-2 bg-white p-3 ${picking === which ? 'border-ink' : 'border-transparent'}`} onFocus={() => setPicking(which)}>
+      <div className={`flex-1 border-2 bg-card p-3 ${picking === which ? 'border-ink' : 'border-transparent'}`} onFocus={() => setPicking(which)}>
         <label className="text-[15px] text-mute" htmlFor={which}>{label}</label>
         <select
           id={which}
           value={code}
           onClick={() => setPicking(which)}
           onChange={e => pick(which, e.target.value)}
-          className="-ml-1 block min-h-11 w-full bg-white text-xl font-bold"
+          className="-ml-1 block min-h-11 w-full bg-card text-xl font-bold"
         >
           {provinces.map(p => <option key={p.code} value={p.code}>{shortName(p.name)}</option>)}
         </select>
         <p className="tabular-nums">
           {formatIndex(now)}
-          {pending > 0 && <b className={next < RISK_LINE ? 'text-alarm' : ''}> → {formatIndex(next)}</b>}
+          {pending > 0 && <b className={next < RISK_LINE ? 'text-old' : ''}> → {formatIndex(next)}</b>}
         </p>
       </div>
     );
@@ -104,11 +104,11 @@ function Game({ year }: { year: number }) {
 
       <aside className="flex flex-col gap-5 p-5 lg:w-[23rem] lg:shrink-0 lg:overflow-y-auto lg:p-8">
         {solved ? (
-          <div className="flex flex-col gap-3 bg-white p-4 leading-relaxed" role="status">
+          <div className="flex flex-col gap-3 bg-card p-4 leading-relaxed" role="status">
             <h2 className="text-xl font-bold">{moved ? `${formatExact(moved)}이 이사해야 했습니다` : '1년 뒤는 어떨까요?'}</h2>
             <p>
               {nextYearRisky.length
-                ? <>지난 한 해의 변화가 한 번 더 이어지면, 1년 뒤에는 <b className="text-alarm">{nextYearRisky.map(p => shortName(p.name)).join(', ')}</b> {nextYearRisky.length}곳이 위험 단계에 들어갑니다. 65세 이상이 계속 늘기 때문에, 사람을 옮겨 0.5를 맞춰도 오래가지 않습니다.</>
+                ? <>지난 한 해의 변화가 한 번 더 이어지면, 1년 뒤에는 <b className="text-old">{nextYearRisky.map(p => shortName(p.name)).join(', ')}</b> {nextYearRisky.length}곳이 위험 단계에 들어갑니다. 65세 이상이 계속 늘기 때문에, 사람을 옮겨 0.5를 맞춰도 오래가지 않습니다.</>
                 : '지난 한 해의 변화가 한 번 더 이어져도 1년 뒤까지는 모두 0.5를 넘습니다.'}
             </p>
             <p className="text-[13px] text-mute">시도 평균으로 본 결과입니다. 그 안의 시군구는 여전히 위험할 수 있습니다.</p>
@@ -130,11 +130,11 @@ function Game({ year }: { year: number }) {
                   <button
                     onClick={() => setPeople(Math.min(needed, limit))}
                     disabled={!needed}
-                    className="min-h-12 flex-1 border-2 border-ink bg-white px-2 font-bold disabled:border-line disabled:text-mute"
+                    className="min-h-12 flex-1 border-2 border-ink bg-card px-2 font-bold disabled:border-line disabled:text-mute"
                   >
                     {needed ? `${name(to)} 0.5까지` : `${name(to)}은 이미 0.5 이상`}
                   </button>
-                  <button onClick={send} disabled={!pending} className="min-h-12 flex-1 bg-ink px-2 font-bold text-white disabled:bg-line disabled:text-mute">
+                  <button onClick={send} disabled={!pending} className="min-h-12 flex-1 bg-ink px-2 font-bold text-sea disabled:bg-line disabled:text-mute">
                     옮기기
                   </button>
                 </div>
@@ -145,8 +145,8 @@ function Game({ year }: { year: number }) {
               <ul className="flex flex-wrap gap-2">
                 {risky.map(p => (
                   <li key={p.code}>
-                    <button onClick={() => pick('to', p.code)} className={`min-h-11 bg-white px-3 text-[15px] tabular-nums ${p.code === to ? 'outline-2 outline-ink' : ''}`}>
-                      {shortName(p.name)} <b className="text-alarm">{formatExact(Math.ceil(p.elderly[i] * RISK_LINE - women.get(p.code)!))}</b>
+                    <button onClick={() => pick('to', p.code)} className={`min-h-11 bg-card px-3 text-[15px] tabular-nums ${p.code === to ? 'outline-2 outline-ink' : ''}`}>
+                      {shortName(p.name)} <b className="text-old">{formatExact(Math.ceil(p.elderly[i] * RISK_LINE - women.get(p.code)!))}</b>
                     </button>
                   </li>
                 ))}

@@ -5,7 +5,7 @@ import { getRiskColor, getRiskLevel, RISK_COLORS, RISK_LEVELS, RISK_LINE } from 
 
 interface Props { unit: 'provinces' | 'municipalities' }
 
-/** 한 해가 한 기둥입니다. 지수가 높은 곳부터 쌓고, 고른 지역의 자리를 검은 줄로 표시합니다. */
+/** 한 해가 한 기둥입니다. 지수가 높은 곳부터 쌓고, 고른 지역의 자리를 흰 줄로 표시합니다. */
 export default function Timeline({ unit }: Props) {
   const { selectedYear, selectedRegionCode, setYear } = useAppStore();
   const [playing, setPlaying] = useState(false);
@@ -43,8 +43,8 @@ export default function Timeline({ unit }: Props) {
   };
 
   return (
-    <div className="sticky bottom-0 z-20 flex shrink-0 items-end gap-3 border-t border-line bg-white px-5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:static lg:gap-8 lg:px-8">
-      <button onClick={togglePlay} className="mb-1 min-h-11 w-16 shrink-0 bg-ink text-[15px] font-bold text-white hover:bg-[#24405f] lg:w-20">
+    <div className="sticky bottom-0 z-20 flex shrink-0 items-end gap-3 border-t border-line bg-card px-5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:static lg:gap-8 lg:px-8">
+      <button onClick={togglePlay} className="mb-1 min-h-11 w-16 shrink-0 bg-ink text-[15px] font-bold text-sea hover:bg-white lg:w-20">
         {playing ? '멈추기' : '재생'}
       </button>
       <div role="group" aria-label="연도 고르기" className="grid flex-1 grid-cols-9 gap-1 lg:gap-3">
@@ -59,7 +59,7 @@ export default function Timeline({ unit }: Props) {
               aria-label={`${year}년, 위험한 곳 ${risky}곳`}
               className="group min-w-0 text-[13px] tabular-nums lg:text-[15px]"
             >
-              <span className={`block text-alarm ${current ? 'font-bold' : ''}`}>{risky}</span>
+              <span className={`block text-old ${current ? 'font-bold' : ''}`}>{risky}</span>
               <span className={`relative flex h-14 flex-col outline-offset-2 lg:h-16 ${current ? 'outline-3 outline-ink' : 'group-hover:outline-2 group-hover:outline-line'}`}>
                 {stages.map(({ level, count }) => (
                   <span key={level} style={{ flexGrow: count, backgroundColor: RISK_COLORS[level] }} />

@@ -44,11 +44,11 @@ export default function RegionDetail({ code }: { code: string }) {
         aria-label={`${YEARS[0]}년부터 ${YEARS[end]}년까지 65세 이상은 ${formatPeople(elderly[0])} 명에서 ${formatPeople(elderly[end])} 명, 20~39세 여성은 ${formatPeople(women[0])} 명에서 ${formatPeople(women[end])} 명으로 변했습니다.`}>
         <line x1={LEFT} x2={RIGHT} y1={BOTTOM} y2={BOTTOM} stroke="var(--color-ink)" />
         <line x1={x(now)} x2={x(now)} y1={TOP} y2={BOTTOM} stroke="var(--color-line)" strokeWidth="2" />
-        <polyline points={line(elderly)} fill="none" stroke="#c9364f" strokeWidth="3.5" strokeLinejoin="round" />
-        <polyline points={line(women)} fill="none" stroke="#0b4f6c" strokeWidth="3.5" strokeLinejoin="round" />
+        <polyline points={line(elderly)} fill="none" stroke="var(--color-old)" strokeWidth="3.5" strokeLinejoin="round" />
+        <polyline points={line(women)} fill="none" stroke="var(--color-young)" strokeWidth="3.5" strokeLinejoin="round" />
         <g fontSize="13" fontWeight="700" textAnchor="end">
-          <text x={RIGHT} y={y(elderly[end]) + (womenOnTop ? 20 : -9)} fill="var(--color-alarm)">65세 이상</text>
-          <text x={RIGHT} y={y(women[end]) + (womenOnTop ? -9 : elderly[end] / women[end] > 6 ? -9 : 20)} fill="#0b4f6c">20~39세 여성</text>
+          <text x={RIGHT} y={y(elderly[end]) + (womenOnTop ? 20 : -9)} fill="var(--color-old)">65세 이상</text>
+          <text x={RIGHT} y={y(women[end]) + (womenOnTop ? -9 : elderly[end] / women[end] > 6 ? -9 : 20)} fill="var(--color-young)">20~39세 여성</text>
         </g>
         <g fontSize="13" fill="var(--color-ink)">
           <text x={LEFT} y={H - 9}>{YEARS[0]}</text>
@@ -56,7 +56,7 @@ export default function RegionDetail({ code }: { code: string }) {
         </g>
       </svg>
 
-      <Link to={`/home?region=${code}`} className="flex min-h-11 items-center justify-center bg-ink px-4 font-bold text-white hover:bg-[#24405f]">
+      <Link to={`/home?region=${code}`} className="flex min-h-11 items-center justify-center bg-ink px-4 font-bold text-sea hover:bg-white">
         내 나이에 맞춰 보기
       </Link>
     </div>

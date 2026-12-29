@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getRegion, municipalities, provinces } from '../data/populationData';
 
-const FIELD = 'min-h-11 min-w-0 border border-ink bg-white px-2 text-[16px]';
+const FIELD = 'min-h-11 min-w-0 border border-ink bg-card px-2 text-[16px]';
 
 interface Props { code: string | null; onChange: (code: string) => void }
 

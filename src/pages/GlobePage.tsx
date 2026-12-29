@@ -30,8 +30,8 @@ export default function GlobePage() {
     globe
       .width(el.clientWidth)
       .height(el.clientHeight)
-      .backgroundColor('#e4ecf0')
-      .globeMaterial(new MeshBasicMaterial({ color: '#b3c8d4' }))
+      .backgroundColor('#0a1624')
+      .globeMaterial(new MeshBasicMaterial({ color: '#10243a' }))
       .showAtmosphere(false)
       .pointOfView({ lat: 36.5, lng: 127.8, altitude: 2.4 }, 0);
 
@@ -83,13 +83,13 @@ export default function GlobePage() {
           .polygonsData([...LAND, ...features])
           .polygonCapColor((f) => {
             const idx = (f as Feat).properties?.extinctionIndex as number | undefined;
-            return idx === undefined ? '#f6f8f9' : getRiskColor(idx);
+            return idx === undefined ? '#1d3650' : getRiskColor(idx);
           })
           .polygonSideColor((f) => {
             const idx = (f as Feat).properties?.extinctionIndex as number | undefined;
-            return idx === undefined ? '#8ba1b1' : '#14263b';
+            return idx === undefined ? '#14283b' : '#eef4f8';
           })
-          .polygonStrokeColor(() => '#14263b')
+          .polygonStrokeColor(() => '#eef4f8')
           .polygonAltitude((f) => {
             const idx = (f as Feat).properties?.extinctionIndex as number | undefined;
             return idx === undefined ? 0.002 : Math.max(idx * 0.03, 0.005);
@@ -98,7 +98,7 @@ export default function GlobePage() {
             const p = (f as Feat).properties;
             const idx = p?.extinctionIndex as number | undefined;
             if (idx === undefined) return '';
-            return `<div style="background:#ffffff;color:#14263b;border:2px solid #14263b;padding:8px 12px;font-size:15px"><b>${p?.name}</b><br/>${formatIndex(idx)}, ${RISK_LABELS[getRiskLevel(idx)]}</div>`;
+            return `<div style="background:#14283b;color:#eef4f8;border:1px solid #38536d;padding:8px 12px;font-size:15px"><b>${p?.name}</b><br/>${formatIndex(idx)}, ${RISK_LABELS[getRiskLevel(idx)]}</div>`;
           });
 
         // 소멸위험 지역 아크
@@ -114,7 +114,7 @@ export default function GlobePage() {
             startLng: centroid.lng,
             endLat: 37.565,
             endLng: 126.974,
-            color: '#14263b',
+            color: '#eef4f8',
             label: region.name,
           };
         });
@@ -149,7 +149,7 @@ export default function GlobePage() {
             lat: 37.565,
             lng: 126.974,
             size: 0.12,
-            color: '#14263b',
+            color: '#eef4f8',
             name: '서울특별시 (기준)',
           });
         }
@@ -169,7 +169,7 @@ export default function GlobePage() {
   return (
     <>
       <Panel title="지구본에서 찾아보는 한국">
-        <p>검은 선은 위험 단계인 시도와 서울을 잇습니다. 실제로 사람이 옮겨 간 기록은 아닙니다.</p>
+        <p>흰 선은 위험 단계인 시도와 서울을 잇습니다. 실제로 사람이 옮겨 간 기록은 아닙니다.</p>
         <p>끌어서 돌리고, 두 손가락이나 휠로 확대해 보세요.</p>
       </Panel>
       <div ref={mountRef} className="relative h-[62svh] shrink-0 overflow-hidden lg:h-auto lg:min-w-0 lg:flex-1" />
