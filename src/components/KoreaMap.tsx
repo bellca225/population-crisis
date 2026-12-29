@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import * as d3 from 'd3';
 import type { GeoPermissibleObjects } from 'd3';
 import { useAppStore } from '../store/useAppStore';
 import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
 import { getDataByYear } from '../data/populationData';
+import { loadProvinces } from '../data/provinces';
 
 interface TooltipState {
   x: number;
@@ -28,9 +29,7 @@ export default function KoreaMap() {
 
   // GeoJSON 로드
   useEffect(() => {
-    fetch('/korea-provinces.json')
-      .then(r => r.json())
-      .then(setGeoData);
+    loadProvinces().then(setGeoData).catch(console.error);
   }, []);
 
   // 컨테이너 크기 추적
@@ -55,12 +54,12 @@ export default function KoreaMap() {
     return () => observer.disconnect();
   }, []);
 
-  // 지도 렌더링
-  const drawMap = useCallback(() => {
-    if (!geoData || !svgRef.current || size.width === 0 || size.height === 0) return;
+  // 모양은 지도 데이터나 화면 크기가 바뀔 때만 계산합니다. 연도를 바꿀 때는 색만 다시 칠합니다.
+  const shapes = useMemo(() => {
+    if (!geoData || size.width === 0 || size.height === 0) return null;
 
     const { width, height } = size;
-    const padding = 32;
+    const padding = Math.min(32, width * 0.05);
 
     const projection = d3.geoMercator().fitExtent(
       [[padding, padding], [width - padding, height - padding]],
@@ -68,6 +67,14 @@ export default function KoreaMap() {
     );
 
     const pathGen = d3.geoPath().projection(projection);
+    return new Map(geoData.features.map(f => [f.properties?.code, pathGen(f as GeoPermissibleObjects) ?? '']));
+  }, [geoData, size]);
+
+  // 지도 렌더링
+  const drawMap = useCallback(() => {
+    if (!geoData || !shapes || !svgRef.current) return;
+
+    const { width, height } = size;
     const yearData = getDataByYear(selectedYear);
     const dataMap = new Map(yearData.map(d => [d.code, d]));
 
@@ -83,7 +90,7 @@ export default function KoreaMap() {
       update => update,
       exit => exit.remove()
     )
-      .attr('d', d => pathGen(d as GeoPermissibleObjects) ?? '')
+      .attr('d', d => shapes.get(d.properties?.code) ?? '')
       .attr('fill', d => {
         const region = dataMap.get(d.properties?.code);
         return region ? getRiskColor(region.extinctionIndex) : '#1e293b';
@@ -115,7 +122,7 @@ export default function KoreaMap() {
         setSelectedRegion(selectedRegionCode === code ? null : code);
       });
 
-  }, [geoData, size, selectedYear, selectedRegionCode, setSelectedRegion]);
+  }, [geoData, shapes, size, selectedYear, selectedRegionCode, setSelectedRegion]);
 
   useEffect(() => { drawMap(); }, [drawMap]);
 

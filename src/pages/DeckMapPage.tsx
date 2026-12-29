@@ -4,6 +4,7 @@ import { GeoJsonLayer, TextLayer } from '@deck.gl/layers';
 import { LightingEffect, AmbientLight, DirectionalLight } from '@deck.gl/core';
 import type { PickingInfo } from '@deck.gl/core';
 import { getDataByYear } from '../data/populationData';
+import { loadProvinces } from '../data/provinces';
 import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
 import YearSlider from '../components/YearSlider';
 import Legend from '../components/Legend';
@@ -44,7 +45,7 @@ export default function DeckMapPage() {
   const [tooltip, setTooltip] = useState<TooltipInfo | null>(null);
 
   useEffect(() => {
-    fetch('/korea-provinces.json').then(r => r.json()).then(setGeoData);
+    loadProvinces().then(setGeoData).catch(console.error);
   }, []);
 
   const getMergedData = useCallback(() => {
@@ -151,9 +152,9 @@ export default function DeckMapPage() {
     : [];
 
   return (
-    <div className="flex flex-1 overflow-hidden">
+    <div className="flex flex-1 flex-col-reverse md:flex-row overflow-hidden">
       {/* Left panel */}
-      <aside className="w-60 flex-shrink-0 flex flex-col gap-4 p-4 border-r border-slate-800/60 overflow-y-auto z-10">
+      <aside className="w-full max-h-[38vh] md:max-h-none md:w-60 flex-shrink-0 flex flex-col gap-4 p-4 border-t md:border-t-0 md:border-r border-slate-800/60 overflow-y-auto z-10">
         <div>
           <div className="text-xs text-blue-400 font-semibold mb-2 uppercase tracking-wider">3D 압출 지도</div>
           <p className="text-xs text-slate-400 leading-relaxed">

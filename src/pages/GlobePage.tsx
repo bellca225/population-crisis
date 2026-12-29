@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import Globe, { type GlobeInstance } from 'globe.gl';
 import { useAppStore } from '../store/useAppStore';
 import { getDataByYear } from '../data/populationData';
+import { loadProvinces } from '../data/provinces';
 import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
 import YearSlider from '../components/YearSlider';
 import Legend from '../components/Legend';
@@ -54,9 +55,10 @@ export default function GlobePage() {
 
     const yearData = getDataByYear(selectedYear);
 
-    fetch('/korea-provinces.json')
-      .then(r => r.json())
+    let stale = false;
+    loadProvinces()
       .then(geoData => {
+        if (stale) return;
         const dataMap = new Map(yearData.map(d => [d.code, d]));
 
         const features = geoData.features.map((f: GeoJSON.Feature) => ({
@@ -159,12 +161,14 @@ export default function GlobePage() {
           .pointRadius('size')
           .pointsMerge(false)
           .pointLabel('name');
-      });
+      })
+      .catch(console.error);
+    return () => { stale = true; };
   }, [selectedYear]);
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <aside className="w-60 flex-shrink-0 flex flex-col gap-4 p-4 border-r border-slate-800/60 overflow-y-auto z-10">
+    <div className="flex flex-1 flex-col-reverse md:flex-row overflow-hidden">
+      <aside className="w-full max-h-[38vh] md:max-h-none md:w-60 flex-shrink-0 flex flex-col gap-4 p-4 border-t md:border-t-0 md:border-r border-slate-800/60 overflow-y-auto z-10">
         <div>
           <div className="text-xs text-cyan-400 font-semibold mb-2 uppercase tracking-wider">3D 지구본</div>
           <p className="text-xs text-slate-400 leading-relaxed">
