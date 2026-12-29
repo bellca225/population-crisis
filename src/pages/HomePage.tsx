@@ -30,13 +30,13 @@ function Dots({ value, future }: { value: number; future: boolean }) {
   const cells = Math.ceil(value - 0.05);
   return (
     <span className="flex flex-wrap gap-1 lg:gap-1.5" aria-hidden="true">
-      <span className="mr-1.5 size-4 rounded-full bg-[#0b4f6c] lg:mr-2.5 lg:size-6" />
+      <span className="mr-1.5 size-4 rounded-full bg-young lg:mr-2.5 lg:size-6" />
       {Array.from({ length: cells }, (_, i) => {
         const fill = Math.min(1, value - i);
         return (
           <span
             key={i}
-            className={`size-4 rounded-full lg:size-6 ${future ? 'border-2 border-[#c9364f]' : 'bg-[#c9364f]'}`}
+            className={`size-4 rounded-full lg:size-6 ${future ? 'border-2 border-old' : 'bg-old'}`}
             style={fill < 0.95 ? { clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` } : undefined}
           />
         );
@@ -83,17 +83,17 @@ export default function HomePage() {
             max={LAST_YEAR}
             value={birthText}
             onChange={e => update({ birth: e.target.value })}
-            className="min-h-11 w-28 border border-ink bg-white px-2 text-[16px] tabular-nums"
+            className="min-h-11 w-28 border border-ink bg-card px-2 text-[16px] tabular-nums"
           />
         </label>
-        {!validBirth && <p className="text-alarm">1920년부터 {LAST_YEAR}년 사이로 적어 주세요.</p>}
+        {!validBirth && <p className="text-old">1920년부터 {LAST_YEAR}년 사이로 적어 주세요.</p>}
       </Panel>
 
-      <section className="flex flex-1 flex-col gap-8 bg-white p-5 lg:overflow-y-auto lg:p-8 xl:px-14">
+      <section className="flex flex-1 flex-col gap-8 bg-card p-5 lg:overflow-y-auto lg:p-8 xl:px-14">
         <div>
           <p className="flex flex-wrap gap-x-5 gap-y-1 pb-4 text-[15px]">
-            <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-[#0b4f6c]" />20~39세 여성 1명</span>
-            <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-[#c9364f]" />65세 이상 1명</span>
+            <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-young" />20~39세 여성 1명</span>
+            <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-old" />65세 이상 1명</span>
           </p>
           <ol>
             {rows.map(({ year, value, future }) => (

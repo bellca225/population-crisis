@@ -1,18 +1,22 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/hahmlet/300.css";
 @import "tailwindcss";
 
-/* 바다와 땅: 옅은 바다 위에서 안정된 곳은 파랑, 위험한 곳은 붉은색입니다. */
+/* 밤바다 위의 빛: 20~39세 여성은 붉은 빛(young), 65세 이상은 푸른 빛(old)입니다. 따뜻할수록 젊고, 차가울수록 위험한 곳입니다. */
 @theme {
-  --color-sea: #e4ecf0;
-  --color-ink: #14263b;
-  --color-line: #c5d3dc;
-  --color-mute: #4d6173;
-  --color-alarm: #b3263f;
+  --color-sea: #0a1624;
+  --color-card: #14283b;
+  --color-ink: #eef4f8;
+  --color-line: #38536d;
+  --color-mute: #a5b8c8;
+  --color-young: #ff6f52;
+  --color-old: #8cc6ea;
+  --font-display: Hahmlet, "Pretendard Variable", serif;
   --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
 
 @layer base {
-  html { background: var(--color-sea); }
+  html { background: var(--color-sea); color-scheme: dark; }
   body {
     color: var(--color-ink);
     font-family: var(--font-sans);

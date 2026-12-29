@@ -1,0 +1,61 @@
+/* 첫 화면: 빛은 화면에 고정되고, 글만 스크롤을 따라 지나갑니다. */
+.story { color: var(--color-ink); font-size: 17px; line-height: 1.65; overflow-x: clip; }
+.story h1, .story h2, .story .year, .story-labels .pile b { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.03em; }
+.story h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 1.08; text-wrap: balance; }
+.story h2 { font-size: clamp(30px, 3.8vw, 54px); line-height: 1.2; text-wrap: balance; }
+.story b { font-weight: 600; }
+.story .young { color: var(--color-young); }
+.story .old { color: var(--color-old); }
+
+.story-sky { position: fixed; inset: 0; }
+.story-sky canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.story-labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; font-size: 14px; line-height: 1.3; }
+.story-labels span { position: absolute; top: 0; left: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px var(--color-sea), 0 0 4px var(--color-sea); }
+.story-labels .mark { padding: 3px 8px; border-radius: 4px; background: var(--color-sea); text-shadow: none; }
+.story-labels .pile { text-align: center; }
+.story-labels .pile b { display: block; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.story-nav { position: fixed; inset: 0 0 auto; z-index: 3; }
+
+.story main { position: relative; z-index: 2; pointer-events: none; }
+.story section { height: 100svh; }
+.story [data-scene='years'] { height: 340svh; }
+.story [data-scene='line'] { height: 320svh; }
+.story [data-scene='two'] { height: 300svh; }
+.story [data-scene='explore'] { height: 130svh; }
+.story .say { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; width: min(46vw, 620px); height: 100svh; margin-left: 32px; padding-block: 64px 40px; }
+.story .say > p:not(.year) { max-width: 26em; }
+.story .say a, .story .tools { pointer-events: auto; }
+.story a { text-decoration: underline; text-underline-offset: 5px; }
+.story-nav a { text-decoration: none; }
+.story .year { font-size: clamp(76px, 12.5vw, 190px); line-height: 0.95; font-variant-numeric: tabular-nums; }
+.story .count { font-size: clamp(26px, 3vw, 42px); }
+.story .count strong { font-weight: 500; color: var(--color-old); font-variant-numeric: tabular-nums; }
+.story :is([data-scene='line'], [data-scene='two']) .year { font-size: clamp(34px, 4vw, 56px); opacity: 0.8; }
+.story :is([data-scene='line'], [data-scene='two']) .say { justify-content: flex-start; padding-top: 88px; }
+.story [data-scene='line'] .say { width: min(31vw, 430px); }
+.story [data-scene='two'] .say { width: min(60vw, 760px); }
+
+.story .tools { display: grid; gap: 12px; max-width: 440px; }
+.story select { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-card); }
+.story .time { display: flex; align-items: center; gap: 14px; }
+.story .time button { min-width: 84px; height: 48px; border-radius: 6px; background: var(--color-ink); color: var(--color-sea); font-weight: 600; }
+.story .time input { flex: 1; min-width: 0; height: 44px; accent-color: var(--color-young); }
+.story .time output { font: 300 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.story .more { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.story .more a { display: inline-flex; align-items: center; min-height: 44px; }
+.story .source { font-size: 13px; line-height: 1.6; color: var(--color-mute); }
+
+@media (min-width: 760px) {
+  .story [data-scene='line'] .say p:last-child { margin-top: auto; }
+}
+@media (max-width: 759px) {
+  .story { font-size: 16px; line-height: 1.6; }
+  .story [data-scene] .say { width: auto; margin-inline: 20px; gap: 10px; }
+  .story .say { justify-content: flex-end; padding-bottom: 32px; }
+  .story :is([data-scene='line'], [data-scene='two']) .say { padding-top: 60px; }
+  .story .year { font-size: 84px; }
+  .story :is([data-scene='open'], [data-scene='years'], [data-scene='explore']) .say::before {
+    content: ''; position: absolute; inset: auto -20px 0; z-index: -1; height: 60svh;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-sea) 85%, transparent) 50%, var(--color-sea));
+  }
+}

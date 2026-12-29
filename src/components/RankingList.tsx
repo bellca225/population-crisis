@@ -23,7 +23,7 @@ export default function RankingList() {
           <li key={region.code}>
             <button
               onClick={() => setSelectedRegion(region.code)}
-              className="flex min-h-11 w-full items-center gap-3 border-b border-line text-left hover:bg-white lg:min-h-9"
+              className="flex min-h-11 w-full items-center gap-3 border-b border-line text-left hover:bg-card lg:min-h-9"
             >
               <span className="size-3 shrink-0" style={{ backgroundColor: getRiskColor(region.index) }} />
               <span className="flex-1 truncate">{region.fullName}</span>

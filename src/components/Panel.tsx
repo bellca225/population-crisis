@@ -12,7 +12,7 @@ export default function Panel({ title, children, legend = true }: Props) {
   return (
     <section className="flex shrink-0 flex-col gap-5 p-5 lg:w-[23rem] lg:justify-between lg:overflow-y-auto lg:p-8">
       <div className="flex flex-col gap-4">
-        <h1 className="text-[1.75rem] leading-[1.25] font-extrabold tracking-tight text-balance lg:text-[2.25rem]">{title}</h1>
+        <h1 className="font-display text-[1.9rem] leading-[1.25] font-light tracking-tight text-balance lg:text-[2.5rem]">{title}</h1>
         <div className="flex max-w-prose flex-col gap-3 leading-relaxed">{children}</div>
       </div>
       {legend && <Legend />}

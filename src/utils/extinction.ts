@@ -9,11 +9,11 @@ export function getRiskLevel(index: number): RiskLevel {
 }
 
 export const RISK_COLORS: Record<RiskLevel, string> = {
-  'safe':      '#0b4f6c',
-  'normal':    '#3f87a6',
-  'caution':   '#a3c7d4',
-  'risk':      '#f2a08a',
-  'high-risk': '#c9364f',
+  'safe':      '#ff7a5c',
+  'normal':    '#d08d7d',
+  'caution':   '#7f7f8c',
+  'risk':      '#4f7fa6',
+  'high-risk': '#9ad4f5',
 };
 
 export const RISK_LABELS: Record<RiskLevel, string> = {

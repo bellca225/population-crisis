@@ -60,7 +60,7 @@ export default function KoreaMap({ layer, values, selected, onSelect, label }: P
               className="region-path"
               d={d}
               fill={getRiskColor(values.get(code)?.index ?? 1)}
-              stroke="#fff"
+              stroke="var(--color-sea)"
               strokeWidth={0.5}
               onPointerMove={e => {
                 if (e.pointerType !== 'mouse') return;
@@ -72,7 +72,7 @@ export default function KoreaMap({ layer, values, selected, onSelect, label }: P
             />
           ))}
           <g fill="none" pointerEvents="none" strokeLinejoin="round">
-            {shapes.provinces.map(({ code, d }) => <path key={code} d={d} stroke="var(--color-ink)" strokeWidth={0.8} />)}
+            {shapes.provinces.map(({ code, d }) => <path key={code} d={d} stroke="var(--color-ink)" strokeWidth={0.5} strokeOpacity={0.6} />)}
             {shapes[layer].filter(s => selected.includes(s.code)).map(({ code, d }) => (
               <path key={code} d={d} stroke="var(--color-ink)" strokeWidth={2} />
             ))}

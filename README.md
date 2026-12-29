@@ -4,6 +4,12 @@
 
 **바로 보기:** https://bellca225.github.io/population-crisis/
 
+![사람이 빛이라면: 200명을 빛 하나로 바꾼 한국](docs/story-open.jpg)
+
+| 2023년 | 시군구 229곳을 줄 세운 모습 |
+|---|---|
+| ![](docs/story-2023.jpg) | ![](docs/story-line.jpg) |
+
 ![React](https://img.shields.io/badge/React_19-000?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-000?style=flat-square&logo=typescript&logoColor=3178C6)
 ![Vite](https://img.shields.io/badge/Vite-000?style=flat-square&logo=vite&logoColor=646CFF)
@@ -33,12 +39,26 @@
 
 | 경로 | 화면 | 사용 기술 | 내용 |
 |---|---|---|---|
-| `/` | **지도** | D3 (`geoMercator`, `geoPath`) | 시군구 229곳의 단계. 지역을 누르면 여성과 65세 이상 인구의 변화 |
+| `/` | **빛** | Three.js, D3 | 200명을 빛 하나로 바꾼 약 8만 개의 빛(휴대폰은 400명, 약 4만 개). 스크롤하면 지도, 줄 세우기, 두 무더기로 헤쳐 모이고, 끝에서 동네를 골라 가까이 봄 |
+| `/map` | **자세히 보기** | D3 (`geoMercator`, `geoPath`) | 시군구 229곳의 단계. 지역을 누르면 여성과 65세 이상 인구의 변화 |
 | `/home` | **내 고향** | React | 고향과 태어난 해를 고르면, 20~39세 여성 1명당 65세 이상이 몇 명인지 내 나이와 함께 표시. 주소에 선택이 남아 그대로 공유할 수 있음 |
 | `/move` | **옮겨 보기** | React, D3 | 20~39세 여성을 옮겨 시도 17곳을 모두 0.5 이상으로 만드는 시뮬레이션 |
 | `/deck` | **3D 기둥** | deck.gl | 지수를 높이로 표현 |
 | `/particles` | **점** | Three.js | 인구를 점의 수로, 단계를 색으로 표현 |
 | `/globe` | **지구본** | globe.gl | 지구본 위의 시도 |
+
+---
+
+### 색의 뜻
+
+20~39세 여성은 붉은 빛, 65세 이상은 푸른 빛입니다. 지도의 단계 색도 같은 기준이라, 따뜻할수록 지수가 높고 차가울수록 위험한 곳입니다.
+
+### 빛을 그리는 방법
+
+- **한 번에 그립니다.** 빛은 `Points` 하나이고, 세 가지 배치 사이를 옮겨 가는 계산은 셰이더가 합니다. 시군구의 연도별 인구와 자리는 텍스처 한 장에 담았습니다.
+- **빛의 자리는 실제 사는 곳이 아닙니다.** 시군구 경계 안에 고르게 흩뿌렸습니다. 기둥의 높이는 빛이 빽빽한 정도입니다.
+- **줄 세우기의 자리는 어림입니다.** 지수의 자리에 놓은 뒤, 서로 겹치지 않을 만큼 밀어냈습니다.
+- 움직임 줄이기를 켜면 흔들림 없이 장면만 바뀝니다.
 
 ---
 
@@ -57,17 +77,21 @@
 
 ```
 src/
-├─ pages/        MapPage · HomePage · MovePage · DeckMapPage · ParticlePage · GlobePage
+├─ story/        첫 화면의 빛 (자료 읽기, 셰이더, 장면)
+├─ pages/        StoryPage · MapPage · HomePage · MovePage · DeckMapPage · ParticlePage · GlobePage
 ├─ components/   KoreaMap, Timeline, Panel, Legend, RankingList, RegionDetail, RegionPicker, Tooltip, Nav
 ├─ data/         population.json(npm run data로 생성), 인구와 경계를 읽는 코드
 ├─ utils/        단계와 색, 숫자 표기
 └─ store/        선택 연도, 선택 지역
-scripts/build-data.mjs   data-source의 원자료로 인구와 경계 파일을 만듭니다
+scripts/build-data.mjs     data-source의 원자료로 인구와 경계 파일을 만듭니다
+scripts/build-lights.mjs   인구와 경계로 빛의 자리를 만듭니다
 ```
 
 ---
 
 ## 모바일 성능 개선 (2026.12)
+
+첫 화면이 색 지도였을 때, 지금의 `/map`에서 잰 값입니다. 새 첫 화면은 아직 재지 않았습니다.
 
 | 항목 | 전 | 후 |
 |---|---|---|
@@ -99,4 +123,4 @@ npm run dev
 
 - **인구:** 행정안전부·통계청 KOSIS 「행정구역(읍면동)별/5세별 주민등록인구」, 2015~2023년. 원자료 파일은 공개 저장소 [chance6269/Local_Extinction](https://github.com/chance6269/Local_Extinction)에 올라온 KOSIS 내려받기 파일을 썼고, 시군구의 65세 이상을 더한 값이 시도 값과 같은지 확인했습니다. 계산한 지수는 한국고용정보원의 2024년 3월 발표와 이어집니다 (부산 2023년 12월 0.500, 2024년 3월 발표 0.490).
 - **경계:** 통계청 통계지리정보서비스 2018년 경계(공공누리 제1유형), [southkorea-maps](https://github.com/southkorea/southkorea-maps). 군위군은 모든 해에 대구로, 인천 남구는 미추홀구로 표시합니다.
-- **글꼴:** Pretendard (OFL-1.1)
+- **글꼴:** Pretendard, Hahmlet (OFL-1.1)
