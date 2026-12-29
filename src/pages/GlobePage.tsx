@@ -2,15 +2,21 @@ import { useEffect, useRef, useCallback } from 'react';
 import Globe, { type GlobeInstance } from 'globe.gl';
 import { useAppStore } from '../store/useAppStore';
 import { getDataByYear } from '../data/populationData';
-import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
-import YearSlider from '../components/YearSlider';
-import Legend from '../components/Legend';
+import { loadProvinces } from '../data/boundaries';
+import { getRiskColor, getRiskLevel, RISK_LABELS, formatIndex } from '../utils/extinction';
+import { feature } from 'topojson-client';
+import type { GeometryCollection, Topology } from 'topojson-specification';
+import { MeshBasicMaterial } from 'three';
+import landTopo from 'world-atlas/land-110m.json';
+import Panel from '../components/Panel';
 
 const HIGH_RISK_THRESHOLD = 0.5;
 
+const topo = landTopo as unknown as Topology<{ land: GeometryCollection }>;
+const LAND = feature(topo, topo.objects.land).features;
+
 export default function GlobePage() {
   const mountRef = useRef<HTMLDivElement>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const globeRef = useRef<GlobeInstance | null>(null);
   const { selectedYear } = useAppStore();
 
@@ -24,11 +30,14 @@ export default function GlobePage() {
     globe
       .width(el.clientWidth)
       .height(el.clientHeight)
-      .backgroundColor('#080c18')
-      .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
-      .atmosphereColor('#1e40af')
-      .atmosphereAltitude(0.15)
-      .pointOfView({ lat: 36.5, lng: 127.8, altitude: 1.4 }, 0);
+      .backgroundColor('#e4ecf0')
+      .globeMaterial(new MeshBasicMaterial({ color: '#b3c8d4' }))
+      .showAtmosphere(false)
+      .pointOfView({ lat: 36.5, lng: 127.8, altitude: 2.4 }, 0);
+
+    // 지구본 전체를 먼저 보여 준 뒤 한국으로 다가갑니다.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    globe.pointOfView({ altitude: 0.55 }, still ? 0 : 2200);
 
     // Resize
     const onResize = () => {
@@ -54,9 +63,10 @@ export default function GlobePage() {
 
     const yearData = getDataByYear(selectedYear);
 
-    fetch('/korea-provinces.json')
-      .then(r => r.json())
+    let stale = false;
+    loadProvinces()
       .then(geoData => {
+        if (stale) return;
         const dataMap = new Map(yearData.map(d => [d.code, d]));
 
         const features = geoData.features.map((f: GeoJSON.Feature) => ({
@@ -70,33 +80,25 @@ export default function GlobePage() {
         // 폴리곤 레이어 (시도 색상)
         type Feat = GeoJSON.Feature;
         globe
-          .polygonsData(features)
+          .polygonsData([...LAND, ...features])
           .polygonCapColor((f) => {
-            const idx = ((f as Feat).properties?.extinctionIndex as number) ?? 0.3;
-            return getRiskColor(idx) + 'cc';
+            const idx = (f as Feat).properties?.extinctionIndex as number | undefined;
+            return idx === undefined ? '#f6f8f9' : getRiskColor(idx);
           })
           .polygonSideColor((f) => {
-            const idx = ((f as Feat).properties?.extinctionIndex as number) ?? 0.3;
-            return getRiskColor(idx) + '44';
+            const idx = (f as Feat).properties?.extinctionIndex as number | undefined;
+            return idx === undefined ? '#8ba1b1' : '#14263b';
           })
-          .polygonStrokeColor(() => '#00000088')
+          .polygonStrokeColor(() => '#14263b')
           .polygonAltitude((f) => {
-            const idx = ((f as Feat).properties?.extinctionIndex as number) ?? 0.3;
-            return Math.max(idx * 0.04, 0.003);
+            const idx = (f as Feat).properties?.extinctionIndex as number | undefined;
+            return idx === undefined ? 0.002 : Math.max(idx * 0.03, 0.005);
           })
           .polygonLabel((f) => {
             const p = (f as Feat).properties;
-            const idx = p?.extinctionIndex as number;
-            const color = getRiskColor(idx);
-            return `
-              <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 4px 20px #0008">
-                <b style="color:#fff">${p?.name}</b><br/>
-                <span style="color:#94a3b8;font-size:11px">소멸위험지수 </span>
-                <span style="color:${color};font-weight:bold">${idx?.toFixed(3)}</span>
-                <span style="background:${color}22;color:${color};font-size:10px;padding:1px 6px;border-radius:4px;margin-left:4px">${RISK_LABELS[getRiskLevel(idx)]}</span><br/>
-                <span style="color:#64748b;font-size:10px">총 인구 ${p?.totalPop?.toLocaleString()}명</span>
-              </div>
-            `;
+            const idx = p?.extinctionIndex as number | undefined;
+            if (idx === undefined) return '';
+            return `<div style="background:#ffffff;color:#14263b;border:2px solid #14263b;padding:8px 12px;font-size:15px"><b>${p?.name}</b><br/>${formatIndex(idx)}, ${RISK_LABELS[getRiskLevel(idx)]}</div>`;
           });
 
         // 소멸위험 지역 아크
@@ -112,7 +114,7 @@ export default function GlobePage() {
             startLng: centroid.lng,
             endLat: 37.565,
             endLng: 126.974,
-            color: getRiskColor(region.extinctionIndex),
+            color: '#14263b',
             label: region.name,
           };
         });
@@ -120,8 +122,8 @@ export default function GlobePage() {
         globe
           .arcsData(arcs)
           .arcColor('color')
-          .arcAltitude(0.25)
-          .arcStroke(0.5)
+          .arcAltitude(0.08)
+          .arcStroke(0.12)
           .arcDashLength(0.4)
           .arcDashGap(0.6)
           .arcDashAnimateTime(2200)
@@ -135,7 +137,7 @@ export default function GlobePage() {
           return {
             lat: centroid.lat,
             lng: centroid.lng,
-            size: (HIGH_RISK_THRESHOLD - region.extinctionIndex) * 1.8 + 0.3,
+            size: (HIGH_RISK_THRESHOLD - region.extinctionIndex) * 0.5 + 0.08,
             color: getRiskColor(region.extinctionIndex),
             name: region.name,
           };
@@ -146,8 +148,8 @@ export default function GlobePage() {
           riskPoints.push({
             lat: 37.565,
             lng: 126.974,
-            size: 0.25,
-            color: '#60a5fa',
+            size: 0.12,
+            color: '#14263b',
             name: '서울특별시 (기준)',
           });
         }
@@ -159,35 +161,19 @@ export default function GlobePage() {
           .pointRadius('size')
           .pointsMerge(false)
           .pointLabel('name');
-      });
+      })
+      .catch(console.error);
+    return () => { stale = true; };
   }, [selectedYear]);
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <aside className="w-60 flex-shrink-0 flex flex-col gap-4 p-4 border-r border-slate-800/60 overflow-y-auto z-10">
-        <div>
-          <div className="text-xs text-cyan-400 font-semibold mb-2 uppercase tracking-wider">3D 지구본</div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            시도 높이 = 소멸위험지수<br/>
-            <span className="text-red-400">붉은 아크</span> = 소멸위험 지역 → 서울<br/>
-            <span className="text-orange-400">점</span> = 위험 강도
-          </p>
-        </div>
-        <div className="border-t border-slate-800/60 pt-4">
-          <YearSlider />
-        </div>
-        <div className="border-t border-slate-800/60 pt-4">
-          <Legend />
-        </div>
-        <div className="border-t border-slate-800/60 pt-4 text-xs text-slate-500 space-y-1">
-          <div>🖱 드래그 — 회전</div>
-          <div>🔍 스크롤 — 줌</div>
-          <div>👆 호버 — 지역 정보</div>
-        </div>
-      </aside>
-
-      <div ref={mountRef} className="flex-1 relative overflow-hidden" />
-    </div>
+    <>
+      <Panel title="지구본에서 찾아보는 한국">
+        <p>검은 선은 위험 단계인 시도와 서울을 잇습니다. 실제로 사람이 옮겨 간 기록은 아닙니다.</p>
+        <p>끌어서 돌리고, 두 손가락이나 휠로 확대해 보세요.</p>
+      </Panel>
+      <div ref={mountRef} className="relative h-[62svh] shrink-0 overflow-hidden lg:h-auto lg:min-w-0 lg:flex-1" />
+    </>
   );
 }
 

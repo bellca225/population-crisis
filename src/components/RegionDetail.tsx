@@ -1,115 +1,64 @@
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, ReferenceLine,
-} from 'recharts';
+import { Link } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
-import { getDataByCode } from '../data/populationData';
-import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
+import { getRegion, indexOf, YEARS } from '../data/populationData';
+import { formatIndex, getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
+import { formatPeople } from '../utils/format';
 
-export default function RegionDetail() {
-  const { selectedRegionCode, setSelectedRegion } = useAppStore();
+const W = 320, H = 190, TOP = 26, BOTTOM = 162, LEFT = 4, RIGHT = 316;
+const x = (i: number) => LEFT + (i / (YEARS.length - 1)) * (RIGHT - LEFT);
 
-  if (!selectedRegionCode) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full text-slate-500 text-sm gap-2 py-8">
-        <div className="text-3xl opacity-30">🗺</div>
-        <div>지도에서 지역을 클릭하세요</div>
-      </div>
-    );
-  }
+export default function RegionDetail({ code }: { code: string }) {
+  const { selectedYear, setSelectedRegion } = useAppStore();
+  const region = getRegion(code);
+  if (!region) return null;
 
-  const data = getDataByCode(selectedRegionCode);
-  if (!data.length) return null;
-
-  const latest = data[data.length - 1];
-  const riskLevel = getRiskLevel(latest.extinctionIndex);
-  const color = getRiskColor(latest.extinctionIndex);
-
-  const chartData = data.map(d => ({
-    year: d.year,
-    index: d.extinctionIndex,
-    female: Math.round(d.female2039 / 1000),
-    elderly: Math.round(d.elderly65 / 1000),
-  }));
+  const { women, elderly } = region;
+  const now = YEARS.indexOf(selectedYear);
+  const end = YEARS.length - 1;
+  const index = indexOf(region, selectedYear);
+  const max = Math.max(...women, ...elderly);
+  const y = (people: number) => BOTTOM - (people / max) * (BOTTOM - TOP);
+  const line = (values: number[]) => values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  const womenOnTop = women[end] > elderly[end];
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="text-lg font-bold text-white">{latest.name}</div>
-          <div className="text-xs text-slate-400 mt-0.5">
-            총 인구 {latest.totalPop.toLocaleString()}명
-          </div>
-        </div>
-        <button
-          onClick={() => setSelectedRegion(null)}
-          className="text-slate-500 hover:text-slate-300 text-lg leading-none"
-        >
-          ✕
-        </button>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-xl leading-snug font-bold" aria-live="polite">{region.fullName}</h2>
+        <button onClick={() => setSelectedRegion(null)} className="-mt-2 -mr-2 min-h-11 shrink-0 px-2 text-[15px] underline underline-offset-4">닫기</button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <div className="bg-slate-800/60 rounded-lg p-3 border border-slate-700/50">
-          <div className="text-xs text-slate-400 mb-1">소멸위험지수</div>
-          <div className="text-2xl font-bold" style={{ color }}>
-            {latest.extinctionIndex.toFixed(3)}
-          </div>
-          <div className="text-xs mt-1 font-medium" style={{ color }}>
-            {RISK_LABELS[riskLevel]}
-          </div>
-        </div>
-        <div className="bg-slate-800/60 rounded-lg p-3 border border-slate-700/50">
-          <div className="text-xs text-slate-400 mb-1">2023년 기준</div>
-          <div className="text-xs text-slate-300 space-y-1 mt-1">
-            <div>20-39세 여성 <span className="text-green-400 font-medium">{Math.round(latest.female2039/1000)}천명</span></div>
-            <div>65세 이상 <span className="text-red-400 font-medium">{Math.round(latest.elderly65/1000)}천명</span></div>
-          </div>
-        </div>
+      <div className="flex items-end gap-3">
+        <span className="text-6xl leading-none font-extrabold tracking-tight tabular-nums">{formatIndex(index)}</span>
+        <span className="flex items-center gap-2 pb-1 font-bold">
+          <span className="size-4" style={{ backgroundColor: getRiskColor(index) }} />
+          {RISK_LABELS[getRiskLevel(index)]}
+        </span>
       </div>
 
-      <div>
-        <div className="text-xs text-slate-400 mb-2">소멸위험지수 추이 (2015–2023)</div>
-        <ResponsiveContainer width="100%" height={140}>
-          <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-            <XAxis dataKey="year" tick={{ fill: '#64748b', fontSize: 10 }} tickLine={false} />
-            <YAxis tick={{ fill: '#64748b', fontSize: 10 }} tickLine={false} domain={['auto', 'auto']} />
-            <Tooltip
-              contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: '#94a3b8' }}
-              itemStyle={{ color }}
-              formatter={(v) => [Number(v).toFixed(3), '소멸위험지수']}
-            />
-            <ReferenceLine y={0.5} stroke="#ef4444" strokeDasharray="4 4" strokeOpacity={0.5} />
-            <Line
-              type="monotone"
-              dataKey="index"
-              stroke={color}
-              strokeWidth={2}
-              dot={{ fill: color, r: 3 }}
-              activeDot={{ r: 5 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <p className="leading-relaxed">
+        {selectedYear}년에는 65세 이상이 {formatPeople(elderly[now])} 명, 20~39세 여성이 {formatPeople(women[now])} 명입니다.
+      </p>
 
-      <div>
-        <div className="text-xs text-slate-400 mb-2">인구 구성 추이 (천명)</div>
-        <ResponsiveContainer width="100%" height={120}>
-          <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-            <XAxis dataKey="year" tick={{ fill: '#64748b', fontSize: 10 }} tickLine={false} />
-            <YAxis tick={{ fill: '#64748b', fontSize: 10 }} tickLine={false} />
-            <Tooltip
-              contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: '#94a3b8' }}
-            />
-            <Line type="monotone" dataKey="female" name="20-39세 여성" stroke="#22c55e" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="elderly" name="65세 이상" stroke="#ef4444" strokeWidth={2} dot={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md" role="img"
+        aria-label={`${YEARS[0]}년부터 ${YEARS[end]}년까지 65세 이상은 ${formatPeople(elderly[0])} 명에서 ${formatPeople(elderly[end])} 명, 20~39세 여성은 ${formatPeople(women[0])} 명에서 ${formatPeople(women[end])} 명으로 변했습니다.`}>
+        <line x1={LEFT} x2={RIGHT} y1={BOTTOM} y2={BOTTOM} stroke="var(--color-ink)" />
+        <line x1={x(now)} x2={x(now)} y1={TOP} y2={BOTTOM} stroke="var(--color-line)" strokeWidth="2" />
+        <polyline points={line(elderly)} fill="none" stroke="#c9364f" strokeWidth="3.5" strokeLinejoin="round" />
+        <polyline points={line(women)} fill="none" stroke="#0b4f6c" strokeWidth="3.5" strokeLinejoin="round" />
+        <g fontSize="13" fontWeight="700" textAnchor="end">
+          <text x={RIGHT} y={y(elderly[end]) + (womenOnTop ? 20 : -9)} fill="var(--color-alarm)">65세 이상</text>
+          <text x={RIGHT} y={y(women[end]) + (womenOnTop ? -9 : elderly[end] / women[end] > 6 ? -9 : 20)} fill="#0b4f6c">20~39세 여성</text>
+        </g>
+        <g fontSize="13" fill="var(--color-ink)">
+          <text x={LEFT} y={H - 9}>{YEARS[0]}</text>
+          <text x={RIGHT} y={H - 9} textAnchor="end">{YEARS[end]}</text>
+        </g>
+      </svg>
+
+      <Link to={`/home?region=${code}`} className="flex min-h-11 items-center justify-center bg-ink px-4 font-bold text-white hover:bg-[#24405f]">
+        내 나이에 맞춰 보기
+      </Link>
     </div>
   );
 }

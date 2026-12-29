@@ -1,36 +1,40 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Nav from './components/Nav';
+import Timeline from './components/Timeline';
 import MapPage from './pages/MapPage';
 
+const HomePage     = lazy(() => import('./pages/HomePage'));
+const MovePage     = lazy(() => import('./pages/MovePage'));
 const DeckMapPage  = lazy(() => import('./pages/DeckMapPage'));
 const ParticlePage = lazy(() => import('./pages/ParticlePage'));
 const GlobePage    = lazy(() => import('./pages/GlobePage'));
 
-function PageLoader() {
-  return (
-    <div className="flex flex-1 items-center justify-center">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs text-slate-500">로딩 중...</span>
-      </div>
-    </div>
-  );
+/** 연도를 고르는 막대. 내 고향은 모든 해를 한꺼번에 보여 주므로 필요 없습니다. */
+function Footer() {
+  const { pathname } = useLocation();
+  if (pathname === '/home') return null;
+  return <Timeline unit={pathname === '/' ? 'municipalities' : 'provinces'} />;
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="flex flex-col h-screen bg-[#080c18] text-slate-200 overflow-hidden">
+      <div className="flex min-h-svh flex-col bg-sea text-ink lg:h-svh">
         <Nav />
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route path="/"          element={<MapPage />} />
-            <Route path="/deck"      element={<DeckMapPage />} />
-            <Route path="/particles" element={<ParticlePage />} />
-            <Route path="/globe"     element={<GlobePage />} />
-          </Routes>
-        </Suspense>
+        <main className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
+          <Suspense fallback={<p className="p-5 lg:p-8">화면을 불러오는 중입니다.</p>}>
+            <Routes>
+              <Route path="/"          element={<MapPage />} />
+              <Route path="/home"      element={<HomePage />} />
+              <Route path="/move"      element={<MovePage />} />
+              <Route path="/deck"      element={<DeckMapPage />} />
+              <Route path="/particles" element={<ParticlePage />} />
+              <Route path="/globe"     element={<GlobePage />} />
+            </Routes>
+          </Suspense>
+        </main>
+        <Footer />
       </div>
     </BrowserRouter>
   );

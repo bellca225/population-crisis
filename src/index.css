@@ -1,27 +1,30 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
-@layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    background-color: #080c18;
-    color: #e2e8f0;
-    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  #root {
-    width: 100%;
-    min-height: 100svh;
-  }
+/* 바다와 땅: 옅은 바다 위에서 안정된 곳은 파랑, 위험한 곳은 붉은색입니다. */
+@theme {
+  --color-sea: #e4ecf0;
+  --color-ink: #14263b;
+  --color-line: #c5d3dc;
+  --color-mute: #4d6173;
+  --color-alarm: #b3263f;
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
 
-.region-path {
-  transition: opacity 0.15s ease;
+@layer base {
+  html { background: var(--color-sea); }
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 }
-.region-path:hover {
-  opacity: 0.85;
-  cursor: pointer;
+
+.region-path { cursor: pointer; transition: fill 300ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .region-path { transition: none; }
 }
