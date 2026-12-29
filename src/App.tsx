@@ -19,7 +19,7 @@ function Footer() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <div className="flex min-h-svh flex-col bg-sea text-ink lg:h-svh">
         <Nav />
         <main className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">

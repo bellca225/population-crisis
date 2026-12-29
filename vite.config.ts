@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  // GitHub Pages 주소: https://bellca225.github.io/population-crisis/
+  base: '/population-crisis/',
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {

@@ -12,7 +12,7 @@ let cache: Promise<Record<LayerName, Areas>> | null = null;
 
 /** 시도와 시군구 경계를 한 번만 받아 모든 화면이 함께 씁니다. */
 export function loadBoundaries(): Promise<Record<LayerName, Areas>> {
-  cache ??= fetch('/korea.topo.json')
+  cache ??= fetch(`${import.meta.env.BASE_URL}korea.topo.json`)
     .then(r => {
       if (!r.ok) throw new Error(`경계를 받지 못했습니다 (${r.status})`);
       return r.json() as Promise<Topology<Record<LayerName, Layer>>>;

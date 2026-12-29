@@ -2,6 +2,8 @@
 
 전국 시군구 229곳의 **지방소멸위험지수**가 2015년부터 2023년까지 어떻게 변했는지 보고, 내 고향과 내 나이에 맞춰 읽고, 사람을 직접 옮겨 보는 웹앱입니다.
 
+**바로 보기:** https://bellca225.github.io/population-crisis/
+
 ![React](https://img.shields.io/badge/React_19-000?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-000?style=flat-square&logo=typescript&logoColor=3178C6)
 ![Vite](https://img.shields.io/badge/Vite-000?style=flat-square&logo=vite&logoColor=646CFF)
