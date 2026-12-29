@@ -4,17 +4,18 @@ import Legend from './Legend';
 interface Props {
   title: ReactNode;
   children: ReactNode;
+  legend?: boolean;
 }
 
 /** 모든 화면의 왼쪽 설명 칸 */
-export default function Panel({ title, children }: Props) {
+export default function Panel({ title, children, legend = true }: Props) {
   return (
-    <section className="flex shrink-0 flex-col gap-5 p-5 lg:w-[22rem] lg:justify-between lg:overflow-y-auto lg:p-8">
+    <section className="flex shrink-0 flex-col gap-5 p-5 lg:w-[23rem] lg:justify-between lg:overflow-y-auto lg:p-8">
       <div className="flex flex-col gap-4">
-        <h1 className="font-sign text-[2.125rem] leading-[1.15] text-balance lg:text-[2.75rem]">{title}</h1>
+        <h1 className="text-[1.75rem] leading-[1.25] font-extrabold tracking-tight text-balance lg:text-[2.25rem]">{title}</h1>
         <div className="flex max-w-prose flex-col gap-3 leading-relaxed">{children}</div>
       </div>
-      <Legend />
+      {legend && <Legend />}
     </section>
   );
 }

@@ -1,141 +1,85 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import * as d3 from 'd3';
-import type { GeoPermissibleObjects } from 'd3';
-import { useAppStore } from '../store/useAppStore';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { geoMercator, geoPath } from 'd3';
+import { loadBoundaries, type LayerName } from '../data/boundaries';
 import { getRiskColor } from '../utils/extinction';
 import Tooltip from './Tooltip';
-import { getDataByYear } from '../data/populationData';
-import { loadProvinces } from '../data/provinces';
 
-interface TooltipState {
-  x: number;
-  y: number;
-  name: string;
-  index: number;
+export interface MapValue { name: string; index: number }
+
+interface Props {
+  layer: LayerName;
+  values: Map<string, MapValue>;
+  selected: string[];
+  onSelect: (code: string) => void;
+  label: string;
 }
 
-interface Size {
-  width: number;
-  height: number;
-}
+type Boundaries = Awaited<ReturnType<typeof loadBoundaries>>;
 
-export default function KoreaMap() {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
-  const [geoData, setGeoData] = useState<GeoJSON.FeatureCollection | null>(null);
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
+export default function KoreaMap({ layer, values, selected, onSelect, label }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [boundaries, setBoundaries] = useState<Boundaries | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [hover, setHover] = useState<{ code: string; x: number; y: number } | null>(null);
 
-  const { selectedYear, selectedRegionCode, setSelectedRegion } = useAppStore();
-
-  // GeoJSON 로드
   useEffect(() => {
-    loadProvinces().then(setGeoData).catch(console.error);
+    loadBoundaries().then(setBoundaries).catch(error => { console.error(error); setFailed(true); });
   }, []);
 
-  // 컨테이너 크기 추적
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const observer = new ResizeObserver(entries => {
-      const { width, height } = entries[0].contentRect;
-      if (width > 0 && height > 0) {
-        setSize({ width, height });
-      }
+    if (!boxRef.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) setSize({ width, height });
     });
-    observer.observe(container);
-
-    // 초기값 세팅
-    const { clientWidth, clientHeight } = container;
-    if (clientWidth > 0 && clientHeight > 0) {
-      setSize({ width: clientWidth, height: clientHeight });
-    }
-
+    observer.observe(boxRef.current);
     return () => observer.disconnect();
   }, []);
 
-  // 모양은 지도 데이터나 화면 크기가 바뀔 때만 계산합니다. 연도를 바꿀 때는 색만 다시 칠합니다.
+  // 모양은 화면 크기가 바뀔 때만 계산합니다. 연도를 바꿀 때는 색만 다시 칠합니다.
   const shapes = useMemo(() => {
-    if (!geoData || size.width === 0 || size.height === 0) return null;
-
+    if (!boundaries || !size.width) return null;
     const { width, height } = size;
-    const padding = Math.min(28, width * 0.05);
+    const pad = Math.min(24, width * 0.04);
+    const path = geoPath(geoMercator().fitExtent([[pad, pad], [width - pad, height - pad]], boundaries.provinces));
+    const draw = (name: LayerName) => boundaries[name].features.map(f => ({ code: f.properties.code, d: path(f) ?? '' }));
+    return { provinces: draw('provinces'), municipalities: draw('municipalities') };
+  }, [boundaries, size]);
 
-    const projection = d3.geoMercator().fitExtent(
-      [[padding, padding], [width - padding, height - padding]],
-      geoData as GeoPermissibleObjects
-    );
-
-    const pathGen = d3.geoPath().projection(projection);
-    return new Map(geoData.features.map(f => [f.properties?.code, pathGen(f as GeoPermissibleObjects) ?? '']));
-  }, [geoData, size]);
-
-  // 지도 렌더링
-  const drawMap = useCallback(() => {
-    if (!geoData || !shapes || !svgRef.current) return;
-
-    const { width, height } = size;
-    const yearData = getDataByYear(selectedYear);
-    const dataMap = new Map(yearData.map(d => [d.code, d]));
-
-    const svg = d3.select(svgRef.current);
-    svg.attr('viewBox', `0 0 ${width} ${height}`);
-
-    const paths = svg
-      .selectAll<SVGPathElement, GeoJSON.Feature>('path')
-      .data(geoData.features, d => d.properties?.code ?? '');
-
-    paths.join(
-      enter => enter.append('path').attr('class', 'region-path'),
-      update => update,
-      exit => exit.remove()
-    )
-      .attr('d', d => shapes.get(d.properties?.code) ?? '')
-      .attr('fill', d => {
-        const region = dataMap.get(d.properties?.code);
-        return region ? getRiskColor(region.extinctionIndex) : '#fffaf0';
-      })
-      .attr('stroke', '#14261f')
-      .attr('stroke-linejoin', 'round')
-      .attr('stroke-width', d =>
-        selectedRegionCode === d.properties?.code ? 2.5 : 1
-      )
-      .on('mousemove', (event: MouseEvent, d) => {
-        const region = dataMap.get(d.properties?.code);
-        if (!region) return;
-        const rect = containerRef.current!.getBoundingClientRect();
-        setTooltip({
-          x: event.clientX - rect.left,
-          y: event.clientY - rect.top,
-          name: region.name,
-          index: region.extinctionIndex,
-        });
-      })
-      .on('mouseleave', () => setTooltip(null))
-      .on('click', (_: MouseEvent, d) => {
-        const code = d.properties?.code;
-        setSelectedRegion(selectedRegionCode === code ? null : code);
-      })
-      // 고른 지역의 굵은 테두리가 이웃에 가리지 않게 맨 위에 그립니다.
-      .filter(d => d.properties?.code === selectedRegionCode)
-      .raise();
-
-  }, [geoData, shapes, size, selectedYear, selectedRegionCode, setSelectedRegion]);
-
-  useEffect(() => { drawMap(); }, [drawMap]);
+  const hovered = hover && values.get(hover.code);
 
   return (
-    <div ref={containerRef} className="relative w-full h-full">
-      <svg
-        ref={svgRef}
-        className="w-full h-full"
-        role="img"
-        aria-label={`${selectedYear}년 시도별 소멸위험지수 지도`}
-        style={{ display: 'block' }}
-      />
-
-      {tooltip && <Tooltip {...tooltip} maxX={size.width} />}
+    <div ref={boxRef} className="absolute inset-0">
+      {failed && <p className="p-5">지도를 불러오지 못했습니다. 새로고침해 주세요.</p>}
+      {shapes && (
+        <svg viewBox={`0 0 ${size.width} ${size.height}`} className="block size-full" role="img" aria-label={label}>
+          {shapes[layer].map(({ code, d }) => (
+            <path
+              key={code}
+              className="region-path"
+              d={d}
+              fill={getRiskColor(values.get(code)?.index ?? 1)}
+              stroke="#fff"
+              strokeWidth={0.5}
+              onPointerMove={e => {
+                if (e.pointerType !== 'mouse') return;
+                const box = boxRef.current!.getBoundingClientRect();
+                setHover({ code, x: e.clientX - box.left, y: e.clientY - box.top });
+              }}
+              onPointerLeave={() => setHover(null)}
+              onClick={() => onSelect(code)}
+            />
+          ))}
+          <g fill="none" pointerEvents="none" strokeLinejoin="round">
+            {shapes.provinces.map(({ code, d }) => <path key={code} d={d} stroke="var(--color-ink)" strokeWidth={0.8} />)}
+            {shapes[layer].filter(s => selected.includes(s.code)).map(({ code, d }) => (
+              <path key={code} d={d} stroke="var(--color-ink)" strokeWidth={2} />
+            ))}
+          </g>
+        </svg>
+      )}
+      {hover && hovered && <Tooltip x={hover.x} y={hover.y} {...hovered} maxX={size.width} />}
     </div>
   );
 }

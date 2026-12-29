@@ -4,7 +4,7 @@ import { GeoJsonLayer, TextLayer } from '@deck.gl/layers';
 import { LightingEffect, AmbientLight, DirectionalLight } from '@deck.gl/core';
 import type { PickingInfo } from '@deck.gl/core';
 import { getDataByYear } from '../data/populationData';
-import { loadProvinces } from '../data/provinces';
+import { loadProvinces } from '../data/boundaries';
 import { getRiskColor } from '../utils/extinction';
 import { shortName } from '../utils/format';
 import Panel from '../components/Panel';
@@ -88,7 +88,7 @@ export default function DeckMapPage() {
             const [r, g, b] = hexToRgb(getRiskColor(idx));
             return [r, g, b, 255];
           },
-          getLineColor: [20, 38, 31, 255],
+          getLineColor: [20, 38, 59, 255],
           lineWidthMinPixels: 1,
           material: {
             ambient: 0.65,
@@ -140,7 +140,7 @@ export default function DeckMapPage() {
             return shortName(p?.name ?? '');
           },
           getSize: NARROW ? 12 : 15,
-          getColor: [20, 38, 31, 255],
+          getColor: [20, 38, 59, 255],
           getAngle: 0,
           billboard: true,
           fontFamily: 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
@@ -149,7 +149,7 @@ export default function DeckMapPage() {
           parameters: { depthCompare: 'always' },
           fontSettings: { sdf: true, fontSize: 64, buffer: 12, radius: 14 },
           outlineWidth: 3,
-          outlineColor: [255, 250, 240, 255],
+          outlineColor: [255, 255, 255, 255],
           sizeScale: 1,
           characterSet: 'auto',
         }),
@@ -159,7 +159,7 @@ export default function DeckMapPage() {
   return (
     <>
       <Panel title="높을수록 버틸 힘이 남은 곳">
-        <p>기둥의 높이가 소멸위험지수입니다. 낮고 하얀 곳일수록 위험합니다.</p>
+        <p>기둥의 높이가 소멸위험지수입니다. 낮고 붉은 곳일수록 위험합니다.</p>
         <p>끌어서 돌리고, 두 손가락이나 휠로 확대해 보세요.</p>
       </Panel>
       <div className="relative h-[62svh] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1">

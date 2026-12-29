@@ -96,7 +96,7 @@ export function createParticleMaterial() {
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float edge = length(gl_PointCoord - 0.5);
       diffuseColor.a = edge < 0.5 ? 1.0 : 0.0;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.007, 0.019, 0.014), step(0.4, edge));`);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.007, 0.019, 0.043), step(0.4, edge));`);
   };
   return Object.assign(material, { uniforms });
 }

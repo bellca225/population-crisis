@@ -20,7 +20,7 @@ export default function ParticlePage() {
     const W = el.clientWidth, H = el.clientHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f2cf52');
+    scene.background = new THREE.Color('#e4ecf0');
 
     const camera = new THREE.PerspectiveCamera(55, W / H, 1, 10000);
     camera.position.set(0, -110, 560 * Math.max(1, (1.15 * H) / W)); // 세로 화면에서는 뒤로 물러나 전국이 보이게 합니다.
@@ -38,7 +38,7 @@ export default function ParticlePage() {
     controls.target.set(0, 0, 0);
 
     // 그리드 플레인 (지도 바닥)
-    const gridHelper = new THREE.GridHelper(700, 28, '#dcb83f', '#dcb83f');
+    const gridHelper = new THREE.GridHelper(700, 28, '#c5d3dc', '#c5d3dc');
     gridHelper.rotation.x = Math.PI / 2;
     gridHelper.position.z = -2;
     scene.add(gridHelper);
@@ -47,7 +47,7 @@ export default function ParticlePage() {
     Object.entries(CENTROIDS).forEach(([, [lon, lat]]) => {
       const [x, y] = project(lon, lat);
       const geo = new THREE.CircleGeometry(8, 16);
-      const mat = new THREE.MeshBasicMaterial({ color: '#dcb83f' });
+      const mat = new THREE.MeshBasicMaterial({ color: '#c5d3dc' });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(x, y, -1);
       scene.add(mesh);

@@ -1,19 +1,18 @@
-@import "@fontsource/black-han-sans/korean-400.css";
-@import "@fontsource/black-han-sans/latin-400.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
-/* 논이 묵어 가는 색: 짙은 초록에서 마른 볏짚을 지나, 소멸위험은 하얗게 비웁니다. */
+/* 바다와 땅: 옅은 바다 위에서 안정된 곳은 파랑, 위험한 곳은 붉은색입니다. */
 @theme {
-  --color-field: #f2cf52;
-  --color-ink: #14261f;
-  --color-blank: #fffaf0;
-  --color-furrow: #b8952b;
+  --color-sea: #e4ecf0;
+  --color-ink: #14263b;
+  --color-line: #c5d3dc;
+  --color-mute: #4d6173;
+  --color-alarm: #b3263f;
   --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-  --font-sign: "Black Han Sans", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
 @layer base {
-  html { background: var(--color-field); }
+  html { background: var(--color-sea); }
   body {
     color: var(--color-ink);
     font-family: var(--font-sans);

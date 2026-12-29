@@ -1,37 +1,37 @@
+import { useMemo } from 'react';
 import { useAppStore } from '../store/useAppStore';
-import { getDataByYear } from '../data/populationData';
-import { getRiskColor, RISK_LINE } from '../utils/extinction';
+import { indexOf, municipalities } from '../data/populationData';
+import { formatIndex, getRiskColor } from '../utils/extinction';
 
-const FULL = 2; // 막대가 꽉 차는 지수
+const SHOWN = 12;
 
 export default function RankingList() {
   const { selectedYear, setSelectedRegion } = useAppStore();
-  const data = getDataByYear(selectedYear).sort((a, b) => a.extinctionIndex - b.extinctionIndex);
+  const lowest = useMemo(
+    () => municipalities
+      .map(m => ({ ...m, index: indexOf(m, selectedYear) }))
+      .sort((a, b) => a.index - b.index)
+      .slice(0, SHOWN),
+    [selectedYear],
+  );
 
   return (
-    <div className="flex flex-col">
-      <h2 className="pb-2 font-bold">지수가 낮은 순서</h2>
-      <ol className="flex flex-1 flex-col">
-        {data.map(region => (
-          <li key={region.code} className="flex flex-1">
+    <div>
+      <h2 className="pb-1 text-lg font-bold">지수가 가장 낮은 {SHOWN}곳</h2>
+      <ol>
+        {lowest.map(region => (
+          <li key={region.code}>
             <button
               onClick={() => setSelectedRegion(region.code)}
-              className="grid min-h-10 w-full grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-left hover:underline lg:min-h-0 lg:py-0.5 lg:leading-tight"
+              className="flex min-h-11 w-full items-center gap-3 border-b border-line text-left hover:bg-white lg:min-h-9"
             >
-              <span className="truncate text-[15px]">{region.name}</span>
-              <span aria-hidden="true" className="relative h-3.5">
-                <span
-                  className="absolute inset-y-0 left-0 border border-ink transition-[width] duration-300 ease-out motion-reduce:transition-none"
-                  style={{ width: `${Math.min(region.extinctionIndex / FULL, 1) * 100}%`, backgroundColor: getRiskColor(region.extinctionIndex) }}
-                />
-                <span className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${(RISK_LINE / FULL) * 100}%` }} />
-              </span>
-              <span className="text-right font-bold tabular-nums">{region.extinctionIndex.toFixed(2)}</span>
+              <span className="size-3 shrink-0" style={{ backgroundColor: getRiskColor(region.index) }} />
+              <span className="flex-1 truncate">{region.fullName}</span>
+              <span className="font-bold tabular-nums">{formatIndex(region.index)}</span>
             </button>
           </li>
         ))}
       </ol>
-      <p className="pt-2 text-[13px]">세로줄은 위험 단계가 시작되는 0.5입니다.</p>
     </div>
   );
 }

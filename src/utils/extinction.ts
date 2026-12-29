@@ -1,10 +1,5 @@
 import type { RiskLevel } from '../types';
 
-export function calcExtinctionIndex(female2039: number, elderly65: number): number {
-  if (elderly65 === 0) return 999;
-  return parseFloat((female2039 / elderly65).toFixed(3));
-}
-
 export function getRiskLevel(index: number): RiskLevel {
   if (index >= 1.5) return 'safe';
   if (index >= 1.0) return 'normal';
@@ -14,19 +9,19 @@ export function getRiskLevel(index: number): RiskLevel {
 }
 
 export const RISK_COLORS: Record<RiskLevel, string> = {
-  'safe':      '#0d3b2e',
-  'normal':    '#2c6b47',
-  'caution':   '#7f9a3c',
-  'risk':      '#c77f1e',
-  'high-risk': '#fffaf0',
+  'safe':      '#0b4f6c',
+  'normal':    '#3f87a6',
+  'caution':   '#a3c7d4',
+  'risk':      '#f2a08a',
+  'high-risk': '#c9364f',
 };
 
 export const RISK_LABELS: Record<RiskLevel, string> = {
-  'safe':      '안전',
+  'safe':      '저위험',
   'normal':    '보통',
   'caution':   '주의',
   'risk':      '위험',
-  'high-risk': '소멸위험',
+  'high-risk': '고위험',
 };
 
 export function getRiskColor(index: number): string {
@@ -37,3 +32,9 @@ export const RISK_LEVELS: RiskLevel[] = ['safe', 'normal', 'caution', 'risk', 'h
 
 /** 0.5보다 낮으면 위험이나 소멸위험 단계입니다. */
 export const RISK_LINE = 0.5;
+
+/** 0.4998처럼 반올림하면 단계가 달라 보이는 값은 내려서 적습니다. */
+export function formatIndex(index: number): string {
+  const rounded = index.toFixed(2);
+  return getRiskLevel(Number(rounded)) === getRiskLevel(index) ? rounded : (Math.floor(index * 100) / 100).toFixed(2);
+}

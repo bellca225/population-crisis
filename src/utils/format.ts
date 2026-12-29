@@ -14,3 +14,8 @@ const SHORT_NAMES: Record<string, string> = {
 export function shortName(name: string): string {
   return SHORT_NAMES[name] ?? name.slice(0, 2);
 }
+
+/** 346 → "346명", 77,012 → "7만 7천 명" */
+export function formatExact(people: number): string {
+  return people < 1000 ? `${people}명` : `${formatPeople(people)} 명`;
+}
