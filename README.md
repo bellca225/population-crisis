@@ -46,7 +46,7 @@
 ```
 src/
 ├─ pages/        MapPage · DeckMapPage · ParticlePage · GlobePage
-├─ components/   KoreaMap, YearSlider, Legend, RankingList, RegionDetail, StatsSummary, Nav
+├─ components/   KoreaMap, Timeline, Panel, Legend, RankingList, RegionDetail, Tooltip, Nav
 ├─ data/         시도별 연도 데이터
 ├─ utils/        extinction.ts — 지수 계산, 단계·색 매핑
 ├─ store/        useAppStore (선택 연도, 선택 지역)

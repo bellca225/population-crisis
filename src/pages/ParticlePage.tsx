@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useAppStore } from '../store/useAppStore';
 import { getDataByYear } from '../data/populationData';
 import { CENTROIDS, createParticleGeometry, createParticleMaterial, fillParticles, project } from './particles';
-import YearSlider from '../components/YearSlider';
+import Panel from '../components/Panel';
 
 export default function ParticlePage() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -12,7 +12,6 @@ export default function ParticlePage() {
   const frameRef = useRef<number>(0);
   const { selectedYear } = useAppStore();
   const yearData = useMemo(() => getDataByYear(selectedYear), [selectedYear]);
-  const riskCount = yearData.filter(d => d.extinctionIndex < 0.5).length;
 
   // Scene 초기화
   useEffect(() => {
@@ -21,11 +20,10 @@ export default function ParticlePage() {
     const W = el.clientWidth, H = el.clientHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#080c18');
-    scene.fog = new THREE.FogExp2('#080c18', 0.0008);
+    scene.background = new THREE.Color('#f2cf52');
 
     const camera = new THREE.PerspectiveCamera(55, W / H, 1, 10000);
-    camera.position.set(0, -120, 680 * Math.max(1, (1.15 * H) / W)); // 세로 화면에서는 뒤로 물러나 전국이 보이게 합니다.
+    camera.position.set(0, -110, 560 * Math.max(1, (1.15 * H) / W)); // 세로 화면에서는 뒤로 물러나 전국이 보이게 합니다.
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // 3배 화면도 2배까지만 그립니다.
@@ -40,7 +38,7 @@ export default function ParticlePage() {
     controls.target.set(0, 0, 0);
 
     // 그리드 플레인 (지도 바닥)
-    const gridHelper = new THREE.GridHelper(700, 28, '#0f1729', '#0f1729');
+    const gridHelper = new THREE.GridHelper(700, 28, '#dcb83f', '#dcb83f');
     gridHelper.rotation.x = Math.PI / 2;
     gridHelper.position.z = -2;
     scene.add(gridHelper);
@@ -49,7 +47,7 @@ export default function ParticlePage() {
     Object.entries(CENTROIDS).forEach(([, [lon, lat]]) => {
       const [x, y] = project(lon, lat);
       const geo = new THREE.CircleGeometry(8, 16);
-      const mat = new THREE.MeshBasicMaterial({ color: '#0f1729', transparent: true, opacity: 0.4 });
+      const mat = new THREE.MeshBasicMaterial({ color: '#dcb83f' });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(x, y, -1);
       scene.add(mesh);
@@ -102,29 +100,12 @@ export default function ParticlePage() {
   }, [yearData]);
 
   return (
-    <div className="flex flex-1 flex-col-reverse md:flex-row overflow-hidden">
-      <aside className="w-full max-h-[38vh] md:max-h-none md:w-60 flex-shrink-0 flex flex-col gap-4 p-4 border-t md:border-t-0 md:border-r border-slate-800/60 overflow-y-auto z-10">
-        <div>
-          <div className="text-xs text-purple-400 font-semibold mb-2 uppercase tracking-wider">파티클 시뮬레이션</div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            파티클 수 = 인구 비례<br/>
-            색상 = 소멸위험 단계<br/>
-            <span className="text-red-400">위험 지역</span>일수록 파티클이 작아지고 흩어짐
-          </p>
-        </div>
-        <div className="border-t border-slate-800/60 pt-4">
-          <YearSlider />
-        </div>
-        <div className="border-t border-slate-800/60 pt-4 text-xs text-slate-500 space-y-1">
-          <div>🖱 드래그 — 회전</div>
-          <div>🔍 스크롤 — 줌</div>
-        </div>
-        <div className="mt-auto border-t border-slate-800/60 pt-4 text-xs text-slate-300 font-medium">
-          {selectedYear}년 — 소멸위험 지역 {riskCount}곳 / {yearData.length}곳
-        </div>
-      </aside>
-
-      <div ref={mountRef} className="flex-1 relative overflow-hidden" />
-    </div>
+    <>
+      <Panel title="점 하나에 삼만 명">
+        <p>사람이 많은 시도일수록 점이 많습니다. 색은 소멸위험 단계이고, 위험할수록 점이 작아집니다.</p>
+        <p>끌어서 돌리고, 두 손가락이나 휠로 확대해 보세요.</p>
+      </Panel>
+      <div ref={mountRef} className="relative h-[62svh] shrink-0 overflow-hidden lg:h-auto lg:min-w-0 lg:flex-1" />
+    </>
   );
 }

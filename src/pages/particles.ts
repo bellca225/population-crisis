@@ -65,10 +65,10 @@ export function fillParticles(geometry: THREE.BufferGeometry, yearData: ReturnTy
 
     for (let i = 0; i < count; i++, n++) {
       const angle = Math.random() * Math.PI * 2;
-      const radius = Math.random() * 28 + 2;
+      const radius = Math.sqrt(Math.random()) * 34;
       position.setXYZ(n, cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, Math.random() * 20 + 2);
       color.setXYZ(n, tint.r, tint.g, tint.b);
-      aSize.setX(n, 2.5 + region.extinctionIndex * 1.5); // 위험한 지역일수록 작게
+      aSize.setX(n, 8 + region.extinctionIndex * 4); // 위험한 지역일수록 작게
       aPhase.setX(n, Math.random() * Math.PI * 2);
       aSpeed.setX(n, 0.4 + Math.random() * 0.3);
     }
@@ -84,17 +84,19 @@ export function createParticleMaterial() {
   const material = new THREE.PointsMaterial({
     size: 1,
     vertexColors: true,
-    transparent: true,
-    opacity: 0.88,
+    alphaTest: 0.5,
     sizeAttenuation: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = uniforms.uTime;
     shader.vertexShader = 'uniform float uTime;\nattribute float aSize, aPhase, aSpeed;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += sin(uTime * aSpeed + aPhase) * 8.0;')
       .replace('gl_PointSize = size;', 'gl_PointSize = size * aSize;');
+    // 네모난 점을 둥글게 깎고 가장자리에 먹선을 둡니다.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float edge = length(gl_PointCoord - 0.5);
+      diffuseColor.a = edge < 0.5 ? 1.0 : 0.0;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.007, 0.019, 0.014), step(0.4, edge));`);
   };
   return Object.assign(material, { uniforms });
 }

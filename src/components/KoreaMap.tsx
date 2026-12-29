@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import * as d3 from 'd3';
 import type { GeoPermissibleObjects } from 'd3';
 import { useAppStore } from '../store/useAppStore';
-import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
+import { getRiskColor } from '../utils/extinction';
+import Tooltip from './Tooltip';
 import { getDataByYear } from '../data/populationData';
 import { loadProvinces } from '../data/provinces';
 
@@ -59,7 +60,7 @@ export default function KoreaMap() {
     if (!geoData || size.width === 0 || size.height === 0) return null;
 
     const { width, height } = size;
-    const padding = Math.min(32, width * 0.05);
+    const padding = Math.min(28, width * 0.05);
 
     const projection = d3.geoMercator().fitExtent(
       [[padding, padding], [width - padding, height - padding]],
@@ -93,18 +94,13 @@ export default function KoreaMap() {
       .attr('d', d => shapes.get(d.properties?.code) ?? '')
       .attr('fill', d => {
         const region = dataMap.get(d.properties?.code);
-        return region ? getRiskColor(region.extinctionIndex) : '#1e293b';
+        return region ? getRiskColor(region.extinctionIndex) : '#fffaf0';
       })
-      .attr('stroke', d =>
-        selectedRegionCode === d.properties?.code ? '#ffffff' : '#080c18'
-      )
+      .attr('stroke', '#14261f')
+      .attr('stroke-linejoin', 'round')
       .attr('stroke-width', d =>
-        selectedRegionCode === d.properties?.code ? 2 : 0.6
+        selectedRegionCode === d.properties?.code ? 2.5 : 1
       )
-      .attr('opacity', d => {
-        if (!selectedRegionCode) return 1;
-        return selectedRegionCode === d.properties?.code ? 1 : 0.45;
-      })
       .on('mousemove', (event: MouseEvent, d) => {
         const region = dataMap.get(d.properties?.code);
         if (!region) return;
@@ -120,7 +116,10 @@ export default function KoreaMap() {
       .on('click', (_: MouseEvent, d) => {
         const code = d.properties?.code;
         setSelectedRegion(selectedRegionCode === code ? null : code);
-      });
+      })
+      // 고른 지역의 굵은 테두리가 이웃에 가리지 않게 맨 위에 그립니다.
+      .filter(d => d.properties?.code === selectedRegionCode)
+      .raise();
 
   }, [geoData, shapes, size, selectedYear, selectedRegionCode, setSelectedRegion]);
 
@@ -131,30 +130,12 @@ export default function KoreaMap() {
       <svg
         ref={svgRef}
         className="w-full h-full"
+        role="img"
+        aria-label={`${selectedYear}년 시도별 소멸위험지수 지도`}
         style={{ display: 'block' }}
       />
 
-      {tooltip && (
-        <div
-          className="absolute z-10 pointer-events-none bg-slate-900/95 border border-slate-700 rounded-lg px-3 py-2 text-sm shadow-xl"
-          style={{
-            left: Math.min(tooltip.x + 14, size.width - 180),
-            top: Math.max(tooltip.y - 50, 8),
-          }}
-        >
-          <div className="font-semibold text-white">{tooltip.name}</div>
-          <div className="text-slate-400 text-xs mt-0.5">
-            소멸위험지수{' '}
-            <span style={{ color: getRiskColor(tooltip.index) }} className="font-bold">
-              {tooltip.index.toFixed(3)}
-            </span>
-            {' · '}
-            <span style={{ color: getRiskColor(tooltip.index) }}>
-              {RISK_LABELS[getRiskLevel(tooltip.index)]}
-            </span>
-          </div>
-        </div>
-      )}
+      {tooltip && <Tooltip {...tooltip} maxX={size.width} />}
     </div>
   );
 }

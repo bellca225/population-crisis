@@ -14,11 +14,11 @@ export function getRiskLevel(index: number): RiskLevel {
 }
 
 export const RISK_COLORS: Record<RiskLevel, string> = {
-  'safe':      '#22c55e',
-  'normal':    '#84cc16',
-  'caution':   '#eab308',
-  'risk':      '#f97316',
-  'high-risk': '#ef4444',
+  'safe':      '#0d3b2e',
+  'normal':    '#2c6b47',
+  'caution':   '#7f9a3c',
+  'risk':      '#c77f1e',
+  'high-risk': '#fffaf0',
 };
 
 export const RISK_LABELS: Record<RiskLevel, string> = {
@@ -32,3 +32,8 @@ export const RISK_LABELS: Record<RiskLevel, string> = {
 export function getRiskColor(index: number): string {
   return RISK_COLORS[getRiskLevel(index)];
 }
+
+export const RISK_LEVELS: RiskLevel[] = ['safe', 'normal', 'caution', 'risk', 'high-risk'];
+
+/** 0.5보다 낮으면 위험이나 소멸위험 단계입니다. */
+export const RISK_LINE = 0.5;

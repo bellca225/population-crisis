@@ -1,27 +1,31 @@
+@import "@fontsource/black-han-sans/korean-400.css";
+@import "@fontsource/black-han-sans/latin-400.css";
 @import "tailwindcss";
 
-@layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    background-color: #080c18;
-    color: #e2e8f0;
-    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  #root {
-    width: 100%;
-    min-height: 100svh;
-  }
+/* 논이 묵어 가는 색: 짙은 초록에서 마른 볏짚을 지나, 소멸위험은 하얗게 비웁니다. */
+@theme {
+  --color-field: #f2cf52;
+  --color-ink: #14261f;
+  --color-blank: #fffaf0;
+  --color-furrow: #b8952b;
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-sign: "Black Han Sans", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
-.region-path {
-  transition: opacity 0.15s ease;
+@layer base {
+  html { background: var(--color-field); }
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 }
-.region-path:hover {
-  opacity: 0.85;
-  cursor: pointer;
+
+.region-path { cursor: pointer; transition: fill 300ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .region-path { transition: none; }
 }

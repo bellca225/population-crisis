@@ -1,50 +1,37 @@
 import { useAppStore } from '../store/useAppStore';
 import { getDataByYear } from '../data/populationData';
-import { getRiskColor, getRiskLevel, RISK_LABELS } from '../utils/extinction';
+import { getRiskColor, RISK_LINE } from '../utils/extinction';
+
+const FULL = 2; // 막대가 꽉 차는 지수
 
 export default function RankingList() {
-  const { selectedYear, selectedRegionCode, setSelectedRegion } = useAppStore();
-  const data = getDataByYear(selectedYear)
-    .sort((a, b) => a.extinctionIndex - b.extinctionIndex);
+  const { selectedYear, setSelectedRegion } = useAppStore();
+  const data = getDataByYear(selectedYear).sort((a, b) => a.extinctionIndex - b.extinctionIndex);
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="text-xs text-slate-400 font-medium mb-2">
-        지역별 순위 <span className="text-slate-500">(낮을수록 위험)</span>
-      </div>
-      {data.map((region, i) => {
-        const color = getRiskColor(region.extinctionIndex);
-        const riskLevel = getRiskLevel(region.extinctionIndex);
-        const isSelected = selectedRegionCode === region.code;
-
-        return (
-          <button
-            key={region.code}
-            onClick={() => setSelectedRegion(isSelected ? null : region.code)}
-            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all ${
-              isSelected
-                ? 'bg-slate-700/60 ring-1 ring-slate-500'
-                : 'hover:bg-slate-800/60'
-            }`}
-          >
-            <span className="text-xs text-slate-500 w-4 text-right flex-shrink-0">{i + 1}</span>
-            <div
-              className="w-2 h-2 rounded-full flex-shrink-0"
-              style={{ backgroundColor: color }}
-            />
-            <span className="text-xs text-slate-200 flex-1 truncate">{region.name}</span>
-            <span className="text-xs font-mono font-semibold" style={{ color }}>
-              {region.extinctionIndex.toFixed(2)}
-            </span>
-            <span
-              className="text-[10px] px-1.5 py-0.5 rounded font-medium"
-              style={{ backgroundColor: `${color}20`, color }}
+    <div className="flex flex-col">
+      <h2 className="pb-2 font-bold">지수가 낮은 순서</h2>
+      <ol className="flex flex-1 flex-col">
+        {data.map(region => (
+          <li key={region.code} className="flex flex-1">
+            <button
+              onClick={() => setSelectedRegion(region.code)}
+              className="grid min-h-10 w-full grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-left hover:underline lg:min-h-0 lg:py-0.5 lg:leading-tight"
             >
-              {RISK_LABELS[riskLevel]}
-            </span>
-          </button>
-        );
-      })}
+              <span className="truncate text-[15px]">{region.name}</span>
+              <span aria-hidden="true" className="relative h-3.5">
+                <span
+                  className="absolute inset-y-0 left-0 border border-ink transition-[width] duration-300 ease-out motion-reduce:transition-none"
+                  style={{ width: `${Math.min(region.extinctionIndex / FULL, 1) * 100}%`, backgroundColor: getRiskColor(region.extinctionIndex) }}
+                />
+                <span className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${(RISK_LINE / FULL) * 100}%` }} />
+              </span>
+              <span className="text-right font-bold tabular-nums">{region.extinctionIndex.toFixed(2)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className="pt-2 text-[13px]">세로줄은 위험 단계가 시작되는 0.5입니다.</p>
     </div>
   );
 }
